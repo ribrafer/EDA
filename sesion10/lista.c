@@ -96,7 +96,7 @@ anterior(tipoPosicion p, Lista *l)
     }
     else {
         anterior = l->raiz;
-        while (anterior->sig != p)
+        while (anterior != NULL && anterior->sig != p)
             anterior = anterior->sig;
         return anterior;
     }
@@ -106,11 +106,9 @@ tipoPosicion
 primero(Lista *l)
 {
  if (l == NULL) {
-        fprintf(stderr,"Fallo precondición lista no existente!\n");
         return NULL;
     }
     else if (l->raiz == NULL){
-        fprintf(stderr,"Fallo precondición lista no inicializada!\n");
         return NULL;
     } else
         return l->raiz;
@@ -123,11 +121,9 @@ tipoPosicion
 fin(Lista *l)
 {
     if (l == NULL) {
-        fprintf(stderr,"Fallo precondición lista no existente!\n");
         return NULL;
     }
     else if (l->ultimo == NULL){
-        fprintf(stderr,"Fallo precondición lista no existente!\n");
         return NULL;
     }
     else
@@ -143,19 +139,15 @@ inserta(tipoElemento x, tipoPosicion p, Lista *l)
     tipoCelda *nuevo;
     
     if (l == NULL) {
-        fprintf(stderr,"Fallo precondición lista no existente!\n");
         return -1;
     }
     else if (l->raiz == NULL) {
-        fprintf(stderr,"Fallo precondición nodo ficticio no existente!\n");
         return -2;
     }
     else if (p == NULL){
-        fprintf(stderr,"Fallo precondición posición no válida!\n");
         return -3;
     }
     else if (NULL == (nuevo = (tipoCelda*)malloc(sizeof(tipoCelda)))) {
-        fprintf(stderr,"Fallo reserva memoria!\n");
         return -4;
     }
     else {
@@ -174,17 +166,18 @@ suprime (tipoPosicion p, Lista *l)
 {
 
 	if (l == NULL) {
-        fprintf(stderr,"Fallo precondición lista no existente!\n");
         return -1;
         }
         else if (l->raiz == NULL) {
-            fprintf(stderr,"Fallo precondición nodo ficticio no existente!\n");
             return -2;
         }
         else if (p == NULL){
-            fprintf(stderr,"Fallo precondición posición no válida!\n");
             return -3;
         }
+        
+	if (p == l->ultimo || p->sig == NULL){
+		return -3;
+	}
         
 	tipoCelda *aux;
 	
@@ -203,7 +196,6 @@ tipoPosicion
 siguiente(tipoPosicion p,Lista *l)
 {
 	if (p == NULL){
-        	fprintf(stderr,"Fallo precondición posición no válida!\n");
         	return NULL;
         }
 	return p->sig;
@@ -217,6 +209,9 @@ tipoPosicion
 localiza (tipoElemento x, Lista *l)
 {
     //Añadir control de errores
+    if (l == NULL || l->raiz == NULL){
+    	return NULL;
+    }
     tipoPosicion p;
     p=l->raiz;
     while (p->sig!=NULL){
@@ -234,7 +229,6 @@ tipoElemento
 recupera(tipoPosicion p, Lista *l)
 {
 	if (p==NULL || p->sig==NULL){
-		fprintf(stderr,"Fallo precondición posición no válida!\n");
         	return -3;
 	}
 	return p->sig->elemento;
@@ -244,7 +238,9 @@ recupera(tipoPosicion p, Lista *l)
 int
 anula(Lista *l)
 {
-    //Añadir control de errores
+    if (l == NULL || l->raiz == NULL){
+    	return NULL;
+    }
     tipoPosicion aux, p;
     
     p = l->raiz->sig;
@@ -259,10 +255,70 @@ anula(Lista *l)
     return 0;
 }
 
-int
-concatena(Lista *lA, Lista *lB)
-{
+int traspasarNodo(tipoPosicion p, Lista *la, tipoPosicion q, Lista *lb){
+
+	tipoPosicion aux;
+	tipoCelda *nodo;
+	
+    if (la == NULL || lb == NULL || la->raiz == NULL || lb->raiz == NULL){
+    	return -1;
+    }
     
+    if (p == NULL || q == NULL || la->raiz == la->ultimo){
+    	return -2;
+    }
+    
+    aux = la->raiz;
+    while (aux != NULL && aux != p){
+    	aux = aux->sig;
+    }
+    if (aux == NULL || aux == la->ultimo) {
+        return -2;
+    }
+    
+    aux = lb->raiz;
+    while (aux != NULL && aux != q) {
+        aux = aux->sig;
+    }
+    if (aux == NULL) {
+        return -3;
+    }
+    
+    nodo = p->sig;
+    p->sig = nodo->sig;
+    if (nodo == la->ultimo){
+    	la->ultimo = p;
+    }
+    
+    nodo->sig = q->sig;
+    q->sig = nodo;
+    if (q == lb->ultimo) {
+        lb->ultimo = nodo;
+    }
+    
+    return 0;
+    
+}
+
+int
+concatenarListas(Lista *la, Lista *lb)
+{
+    if (la == NULL || lb == NULL || la->raiz == NULL || lb->raiz == NULL || la->ultimo == NULL || lb->ultimo == NULL){
+        return -1;
+    }
+    
+    if (la == lb) {
+        return -2;
+    }
+
+    if (lb->raiz != lb->ultimo) {
+        la->ultimo->sig = lb->raiz->sig;
+        la->ultimo = lb->ultimo;
+
+        lb->raiz->sig = NULL;
+        lb->ultimo = lb->raiz;
+    }
+    return 0;
 }
 
 
